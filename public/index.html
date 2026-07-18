@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vulnerable Practice Lab</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto;
+         padding: 1.5rem; line-height: 1.5; }
+  h1 { margin-bottom: .2rem; }
+  .banner { background: #7a1f1f; color: #fff; padding: .6rem .9rem;
+            border-radius: 8px; font-size: .9rem; margin-bottom: 1.2rem; }
+  .card { border: 1px solid #8884; border-radius: 10px; padding: 1rem 1.1rem;
+          margin-bottom: 1.1rem; }
+  .card h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
+  .hint { font-size: .82rem; opacity: .8; margin: .2rem 0 .7rem; }
+  code { background: #8882; padding: .1rem .35rem; border-radius: 4px; }
+  input, textarea { font: inherit; padding: .4rem .5rem; border-radius: 6px;
+                    border: 1px solid #8886; width: 100%; margin-bottom: .5rem;
+                    background: transparent; color: inherit; }
+  button { font: inherit; padding: .45rem .9rem; border-radius: 6px; border: 0;
+           background: #2563eb; color: #fff; cursor: pointer; }
+  .out { background: #8881; border-radius: 6px; padding: .6rem .7rem;
+         margin-top: .6rem; font-size: .85rem; white-space: pre-wrap;
+         word-break: break-word; min-height: 1.2rem; }
+  .row { display: flex; gap: .5rem; }
+  .row input { flex: 1; margin-bottom: 0; }
+</style>
+</head>
+<body>
+  <h1>🧪 Vulnerable Practice Lab</h1>
+  <div class="banner">
+    ⚠ Every feature below is <b>intentionally insecure</b>. For learning on your
+    own machine only — do not deploy this. Server runs on 127.0.0.1 only.
+  </div>
+
+  <!-- 1. Reflected XSS -->
+  <div class="card">
+    <h2>1 · Reflected XSS</h2>
+    <div class="hint">Server echoes your input into HTML unescaped. Try:
+      <code>&lt;script&gt;alert('xss')&lt;/script&gt;</code> or
+      <code>&lt;img src=x onerror=alert(1)&gt;</code></div>
+    <div class="row">
+      <input id="xssIn" placeholder="search term…">
+      <button onclick="doSearch()">Search</button>
+    </div>
+    <div class="out" id="xssOut"></div>
+  </div>
+
+  <!-- 2. SQL Injection -->
+  <div class="card">
+    <h2>2 · SQL Injection (login)</h2>
+    <div class="hint">Query is string-concatenated. Bypass login with username
+      <code>admin' --</code> (any password) or <code>' OR '1'='1</code>.</div>
+    <input id="sqlUser" placeholder="username">
+    <input id="sqlPass" placeholder="password">
+    <button onclick="doLogin()">Log in</button>
+    <div class="out" id="sqlOut"></div>
+  </div>
+
+  <!-- 3. Stored XSS -->
+  <div class="card">
+    <h2>3 · Stored XSS (comments)</h2>
+    <div class="hint">Comments are saved and re-rendered with <code>innerHTML</code>.
+      A payload here fires for everyone who loads the list.</div>
+    <input id="cmtName" placeholder="name">
+    <input id="cmtText" placeholder="comment (try an &lt;img onerror&gt; payload)">
+    <button onclick="addComment()">Post</button>
+    <div class="out" id="cmtOut"></div>
+  </div>
+
+  <!-- 4. Command Injection -->
+  <div class="card">
+    <h2>4 · Command Injection (ping)</h2>
+    <div class="hint">Host is passed to a shell. Chain a command:
+      <code>127.0.0.1 &amp; whoami</code> (Windows) or
+      <code>127.0.0.1; whoami</code> (Linux/macOS).</div>
+    <div class="row">
+      <input id="pingIn" placeholder="127.0.0.1" value="127.0.0.1">
+      <button onclick="doPing()">Ping</button>
+    </div>
+    <div class="out" id="pingOut"></div>
+  </div>
+
+  <!-- 5. Path Traversal -->
+  <div class="card">
+    <h2>5 · Path Traversal (file read)</h2>
+    <div class="hint">Reads from <code>/uploads</code> with no checks. Escape it:
+      <code>../server.js</code> or <code>../../../../Windows/win.ini</code>.</div>
+    <div class="row">
+      <input id="fileIn" placeholder="welcome.txt" value="welcome.txt">
+      <button onclick="doRead()">Read</button>
+    </div>
+    <div class="out" id="fileOut"></div>
+  </div>
+
+  <!-- 6. File Upload / EICAR -->
+  <div class="card">
+    <h2>6 · Unrestricted Upload (EICAR test)</h2>
+    <div class="hint">No type checks. The button loads the standard <b>EICAR</b>
+      antivirus test string — 100% harmless, but real AV flags it, letting you
+      safely test detection. Saved into <code>/uploads</code>.</div>
+    <input id="upName" placeholder="filename" value="eicar-test.txt">
+    <textarea id="upBody" rows="2" placeholder="file content"></textarea>
+    <button onclick="loadEicar()">Load EICAR string</button>
+    <button onclick="doUpload()">Upload</button>
+    <div class="out" id="upOut"></div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

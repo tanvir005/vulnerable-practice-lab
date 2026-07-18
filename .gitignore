@@ -1,0 +1,8 @@
+# Runtime files created by the server (may contain the EICAR test string,
+# which GitHub push-protection / antivirus can flag). Keep the folder, not
+# its contents.
+uploads/*
+!uploads/.gitkeep
+
+node_modules/
+*.log
